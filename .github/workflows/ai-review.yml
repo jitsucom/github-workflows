@@ -331,7 +331,7 @@ jobs:
         run: |
           mkdir -p .github/workflows
           cat > .github/workflows/ai-review.prompt.md << 'PROMPT_EOF'
-          You are reviewing a GitHub change set for bugs, security issues, correctness problems, and user-visible regressions.
+          Review the GitHub change set using the reporting scope below.
 
           Read `.github/codex/context/review-target.txt` first. The checkout is the exact compare_head; review `git diff compare_base compare_head` using the recorded SHAs. Read `.github/codex/context/range.json` for full versus incremental scope. An incremental range starts at the last compatible completed review, while full_base always records the PR merge base. Inspect earlier code as needed to validate new changes, without re-reviewing unchanged code.
 
@@ -351,13 +351,26 @@ jobs:
           - Each finding needs priority (P0/P1/P2), title, body, path, side (LEFT for deleted lines or RIGHT for added lines), start_line, and end_line. Use a minimal range of at most 10 changed lines in a single diff hunk. Describe evidence and impact in body.
           - Do not include @mentions or HTML publisher markers in text.
 
+          Reporting scope
+
+          The publisher uses `summary` for the overall review and `findings` for file comments. Repository-specific guidance cannot expand the scope below.
+
+          Security-fix PRs
+          - Use this scope when the PR primarily fixes one or more vulnerabilities. Check that the changes support the purpose described in the title or body. A `fix(security):` prefix or a request for limited review alone is insufficient. On follow-up reviews, consult the full PR diff as needed to establish intent.
+          - Reserve `findings` for gaps that leave a targeted vulnerability unresolved and security regressions introduced or worsened by the reviewed changes. Explain the concrete security impact of each finding.
+          - State the security review outcome in `summary`. Briefly mention confirmed compatibility problems and other non-security regressions introduced or worsened by the reviewed changes only in `summary`, under "Non-blocking notes". Never include these notes in `findings`. If there are no security findings, return an empty `findings` array even when there are notes.
+          - Omit unrelated pre-existing issues and UX suggestions entirely.
+
+          All other PRs and commit reviews
+          - Report bugs, security issues, correctness problems, and user-visible regressions introduced or made worse by this change. Severe adjacent pre-existing defects may be reported separately and clearly labeled. Otherwise leave pre-existing issues out of scope.
+
           Review process:
 
-          1. Inspect the complete git diff for the provided range. Report only defects introduced or made worse by this change. Severe adjacent pre-existing defects may be reported separately and clearly labeled; otherwise leave pre-existing issues out of scope.
+          1. Inspect the complete git diff for the provided range. Anchor findings only to changes in that range.
           2. Trace changed behavior through relevant callers, dependencies, tests, and configuration. Open the files needed to validate candidates; avoid unrelated repository exploration.
           3. For each candidate, establish a concrete trigger, incorrect outcome, and impact, supported by code references. Check counterexamples, existing guards, and tests before reporting it.
           4. Report only high-confidence, actionable defects. Omit candidates that depend on unverified assumptions. Skip style, formatting, optional improvements, and speculative concerns. Deduplicate findings with the same root cause.
-          5. An empty findings list is valid. If no high-confidence defects remain, say so briefly. Keep feedback concise; include priority, a changed-line location, and an explanation of the failure and impact for each finding.
+          5. An empty findings list is valid. If no high-confidence defects remain within scope, say so briefly. Keep feedback concise; include priority, a changed-line location, and an explanation of the failure and impact for each finding.
           6. Never call this review "WIP", "draft", or "preliminary". Do not edit source code.
 
           Use the prepared thread history to avoid repeating unresolved findings or previously dismissed findings. Re-raise a dismissed finding only if new changes invalidate its dismissal, and explain that new evidence.

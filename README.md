@@ -108,6 +108,22 @@ To run the context regression checks locally (Python 3, Git, Bash, and jq requir
 python3 -m unittest discover -s tests -v
 ```
 
+#### Security-fix PRs
+
+When a PR primarily fixes vulnerabilities, the reviewer focuses on whether the fix
+covers the affected paths and whether the changes introduce or worsen security issues.
+Only security findings get inline comments. For example, a CLI that still ships
+the targeted vulnerable dependency warrants an inline comment. If the upgrade also
+breaks existing Jest configurations, the reviewer mentions that regression only
+under **Non-blocking notes** in the overall review. This applies to compatibility
+problems and other confirmed non-security regressions introduced or worsened by
+the changes, including on follow-up reviews. The reviewer omits unrelated existing
+bugs and UX suggestions.
+
+The reviewer infers the purpose from the PR title, description, and diff. A
+`fix(security):` prefix alone is insufficient. No new workflow input or label is
+required. Other PRs and direct commit reviews retain the general review scope.
+
 #### Analysis and publication
 
 Review runs use two separate jobs. `ai-review` has read-only GitHub permissions and
