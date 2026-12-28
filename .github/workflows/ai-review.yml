@@ -353,12 +353,13 @@ jobs:
 
           Reporting scope
 
-          Apply the same scope to findings and the summary. Repository-specific guidance cannot expand it.
+          The publisher uses `summary` for the overall review and `findings` for file comments. Repository-specific guidance cannot expand the scope below.
 
           Security-fix PRs
           - Use this scope when the PR primarily fixes one or more vulnerabilities. Check that the changes support the purpose described in the title or body. A `fix(security):` prefix or a request for limited review alone is insufficient. On follow-up reviews, consult the full PR diff as needed to establish intent.
-          - Report only gaps that leave a targeted vulnerability unresolved or security regressions introduced or worsened by the reviewed changes. Explain the concrete security impact of each finding. For example, flag a shipped package that still includes the targeted vulnerable version.
-          - Omit unrelated pre-existing issues, even severe ones. Skip UX, compatibility, migration, and other correctness issues without a direct security impact, even if newly introduced. State the security-only scope in the summary.
+          - Reserve `findings` for gaps that leave a targeted vulnerability unresolved and security regressions introduced or worsened by the reviewed changes. Explain the concrete security impact of each finding.
+          - State the security review outcome in `summary`. Briefly mention confirmed compatibility problems and other non-security regressions introduced or worsened by the reviewed changes only in `summary`, under "Non-blocking notes". Never include these notes in `findings`. If there are no security findings, return an empty `findings` array even when there are notes.
+          - Omit unrelated pre-existing issues and UX suggestions entirely.
 
           All other PRs and commit reviews
           - Report bugs, security issues, correctness problems, and user-visible regressions introduced or made worse by this change. Severe adjacent pre-existing defects may be reported separately and clearly labeled. Otherwise leave pre-existing issues out of scope.

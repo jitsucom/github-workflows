@@ -115,6 +115,22 @@ class PublisherTest(unittest.TestCase):
         self.data.update(reviewed_sha=head, findings=[dict(self.f, path=path.name, start_line=1, end_line=1)])
         self.assertEqual(len(self.p.validate(self.data, head, base)), 1)
 
+    def test_non_blocking_notes_stay_in_review_body(self):
+        note = 'The upgrade breaks existing Jest configurations.'
+        self.data['summary'] = 'Non-blocking notes\n\n- ' + note
+        with patch.object(self.p, 'api', self.api):
+            self.assertEqual(self.publish(), ('published', 0))
+            self.assertEqual(self.posts[-1][1]['comments'], [])
+            self.assertIn(note, self.posts[-1][1]['body'])
+
+            self.data['findings'] = [self.f]
+            self.assertEqual(self.publish(), ('published', 1))
+            payload = self.posts[-1][1]
+            self.assertIn(note, payload['body'])
+            self.assertEqual(len(payload['comments']), 1)
+            self.assertIn(self.f['title'], payload['comments'][0]['body'])
+            self.assertNotIn(note, payload['comments'][0]['body'])
+
     def test_incremental_restoration_uses_summary_and_records_coverage(self):
         original_base, previous = self.base, self.head
         (self.repo / 'file with spaces.txt').write_text('keep\nold\nlast\n')

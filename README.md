@@ -112,9 +112,13 @@ python3 -m unittest discover -s tests -v
 
 When a PR primarily fixes vulnerabilities, the reviewer focuses on whether the fix
 covers the affected paths and whether the changes introduce or worsen security issues.
-For example, a CLI that still ships the targeted vulnerable dependency warrants a
-finding. A Jest migration issue with no security impact does not. The same scope
-applies to the summary and to follow-up reviews.
+Only security findings get inline comments. For example, a CLI that still ships
+the targeted vulnerable dependency warrants an inline comment. If the upgrade also
+breaks existing Jest configurations, the reviewer mentions that regression only
+under **Non-blocking notes** in the overall review. This applies to compatibility
+problems and other confirmed non-security regressions introduced or worsened by
+the changes, including on follow-up reviews. The reviewer omits unrelated existing
+bugs and UX suggestions.
 
 The reviewer infers the purpose from the PR title, description, and diff. A
 `fix(security):` prefix alone is insufficient. No new workflow input or label is
